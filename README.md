@@ -1,6 +1,6 @@
 # Proiect Snake — listă de sarcini
 
-## 1. Prototip Pygame — făcut de coleg
+## 1. Prototip Pygame — făcut de Spoiala Eduard Mihai 
 
 - [x] Deschidere fereastră de 625 × 625 pixeli pentru o tablă de 25 × 25 căsuțe.
 - [x] Afișare cap verde și măr roșu, cu poziții inițiale aleatorii.
@@ -9,12 +9,12 @@
 - [x] Redesenenarea ferestrei și închiderea jocului cu X.
 - [x] Limită fixă de 10 cadre pe secundă.
 
-## 2. Versiunea în terminal — responsabil: ___
+## 2. Versiunea în terminal — responsabil: Gavril Miruna 
 
-- [ ] Desenează tabla, capul, corpul și mărul cu caractere.
-- [ ] Leagă tastele de deplasarea șarpelui.
+- [x] Desenează tabla, capul, corpul și mărul cu caractere.
+- [x] Leagă tastele de deplasarea șarpelui.
 - [ ] Afișează scorul și mesajul de final.
-- [ ] Permite ieșirea din joc. Putem porni de la bucla cu `exit` pe care o avem deja.
+- [x] Permite ieșirea din joc.
 - [ ] Leagă interfața din terminal de regulile jocului și testează o partidă completă.
 
 ## 3. Regulile jocului — responsabil: ___
