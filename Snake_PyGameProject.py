@@ -1,5 +1,6 @@
 import pygame, sys, random
 from pygame.locals import*
+import scor
 
 ROWS = 25
 COLLUMS = ROWS
@@ -39,6 +40,16 @@ while True:                          #Bucla infinita, codul din interiorul jocul
          sys.exit()                  #inchide jocul (programul python)
 
         if event.type == pygame.KEYDOWN:
+            if event.key in (pygame.K_ESCAPE, pygame.K_e):  
+                scor.afiseaza_pe_ecran(display_window)
+                print(scor.obtine_mesaj_final())
+                if event.key == pygame.K_e:
+                   if scor.afiseaza_pe_ecran(display_window):
+                     # Resetam pozitia sarpelui, viteza si marul pentru o partida noua
+                      snake = [pygame.Rect(get_random(COLLUMS), get_random(ROWS), TILE_SIZE, TILE_SIZE)]
+                      snake_velocity = (0, 0)
+                      food = pygame.Rect(get_random(COLLUMS), get_random(ROWS), TILE_SIZE, TILE_SIZE)
+                      pygame.event.clear()
             if event.key in (pygame.K_UP, pygame.K_w): # daca apasam page_up sau w
                 snake_velocity = (0, -TILE_SIZE)       # sarpele se misca in sus
             elif event.key in (pygame.K_DOWN, pygame.K_s):
@@ -51,9 +62,11 @@ while True:                          #Bucla infinita, codul din interiorul jocul
  
     #Deplasarea sarpelui
     snake[0].move_ip(snake_velocity)
-    
-     
 
+    if snake[0].colliderect(food):
+        scor.mar_mancat()
+        food.topleft = (get_random(COLLUMS), get_random(ROWS))
+     
     #Desenare obiecte 
     display_window.fill("black")
     pygame.draw.rect(display_window, "red", food) # desenam marul
