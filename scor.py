@@ -14,7 +14,7 @@ def mar_mancat2():
     scor += 2
 
 def deseneaza_scor(display_window, font):
-    text_scor = f"Scorul tău: {scor}"
+    text_scor = f"Your score: {scor}"
     imagine_scor = font.render(text_scor, True, (255, 255, 255))
 
     latime = display_window.get_width()
@@ -22,7 +22,7 @@ def deseneaza_scor(display_window, font):
     display_window.blit(imagine_scor, pozitie)
 
 def obtine_mesaj_final():
-    return f"Joc terminat! Scor final: {scor} puncte."
+    return f"Game over! Final score: {scor}"
 
 def afiseaza_pe_ecran(display_window):
     latime, inaltime = display_window.get_size()
@@ -31,11 +31,11 @@ def afiseaza_pe_ecran(display_window):
     overlay.fill((0, 0, 0, 180))
     display_window.blit(overlay, (0, 0))
 
-    font_mare = pygame.font.SysFont("Verdana", 22, bold=True)
-    font_mic = pygame.font.SysFont("Verdana", 15)
+    font_mare = pygame.font.Font("BubbleBoomRegular-e96nn.ttf", 30)
+    font_mic = pygame.font.Font("NightBubbleRegular-YqDe4.ttf", 23)
 
     text_principal = font_mare.render(obtine_mesaj_final(), True, (255, 255, 255))
-    text_secundar = font_mic.render("Apasa SPACE pentru a juca din nou", True, (0, 255, 0))
+    text_secundar = font_mic.render("Press SPACE to play again", True, (0, 255, 0))
 
     display_window.blit(text_principal, text_principal.get_rect(center=(latime // 2, inaltime // 2 - 20)))
     display_window.blit(text_secundar, text_secundar.get_rect(center=(latime // 2, inaltime // 2 + 25)))

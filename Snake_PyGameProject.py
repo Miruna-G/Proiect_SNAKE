@@ -3,22 +3,26 @@ from pygame.locals import *
 import scor  
 import meniu
 
-ROWS = 25
-COLLUMS = 25
+ROWS = 30
+COLLUMS = 30
 TILE_SIZE = 20                  # Dimensiunea patratului
 GAME_WNDOW_WIDTH = COLLUMS * TILE_SIZE # Latime display_window (1250)
 GAME_WINDOW_HEIGHT = ROWS * TILE_SIZE  # Inaltime display_window (625)
 
 pygame.init()  
-game_font = pygame.font.SysFont("Verdana", 22)                                                                  # initializam jocul
+game_font = pygame.font.Font("BubbleBoomRegular-e96nn.ttf", 22)                                                                  # initializam jocul
 Green = (0, 255, 0)
-display_window = pygame.display.set_mode((GAME_WNDOW_WIDTH, GAME_WINDOW_HEIGHT)) # stabilirea dimensiunilor ferestrei
+INALTIME_SCOR = 40
+
+display_window = pygame.display.set_mode(
+    (GAME_WNDOW_WIDTH, GAME_WINDOW_HEIGHT + INALTIME_SCOR)
+)
+tabla = pygame.Surface((GAME_WNDOW_WIDTH, GAME_WINDOW_HEIGHT))
 pygame.display.set_caption('SNAKE_PyGAME')                                       # numele game_window
 
 def get_random(limit):             # functie ce intoarce un numar random * dimensiunea ferestrei
     return random.randint(0, limit - 1) * TILE_SIZE
 
-# Nota: am folosit COLLUMS * 25 // TILE_SIZE ca merele sa se poata spawna pe toata latimea ferestrei
 MAX_COLS = GAME_WNDOW_WIDTH // TILE_SIZE
 MAX_ROWS = GAME_WINDOW_HEIGHT // TILE_SIZE
 
@@ -55,7 +59,7 @@ while True:
             sys.exit()
 
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_e:  # Tasta E pentru testare rapida ecran final
+            if event.key == pygame.K_e: 
                 if scor.afiseaza_pe_ecran(display_window):
                     reseteaza_jocul()
             elif event.key in (pygame.K_UP, pygame.K_w):
@@ -81,6 +85,7 @@ while True:
     if snake[0].center == food2.center:
         scor.mar_mancat2() 
         snake.append(pygame.Rect(-100, -100, TILE_SIZE, TILE_SIZE))
+        snake.append(pygame.Rect(-100, -100, TILE_SIZE, TILE_SIZE))
         food2 = pygame.Rect(get_random(MAX_COLS), get_random(MAX_ROWS), TILE_SIZE, TILE_SIZE)
 
     #aici daca sarpele se loveste de corpul sau, jocul se reseteaza
@@ -90,17 +95,18 @@ while True:
             reseteaza_jocul()
 
     
-    if not display_window.get_rect().contains(snake[0]):
+    if not tabla.get_rect().contains(snake[0]):
         if scor.afiseaza_pe_ecran(display_window):  
             reseteaza_jocul()
 
     # Desenare obiecte 
-    display_window.fill("black")
-    pygame.draw.rect(display_window, "blue", food2)
-    pygame.draw.rect(display_window, "red", food)
+    display_window.fill((25, 25, 25))
+    tabla.fill("black")
+    pygame.draw.rect(tabla, "blue", food2, border_radius=8)
+    pygame.draw.rect(tabla, "red", food, border_radius=8)
     for snake_part in snake:
-        pygame.draw.rect(display_window, "green", snake_part)
-
+        pygame.draw.rect(tabla, "green", snake_part, border_radius=5)
+    display_window.blit(tabla, (0, INALTIME_SCOR))
     scor.deseneaza_scor(display_window, game_font)
     pygame.display.update()
     clock_fps.clock.tick(10)

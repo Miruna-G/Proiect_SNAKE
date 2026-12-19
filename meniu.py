@@ -1,44 +1,59 @@
 import pygame
 import sys
 
+def deseneaza_buton_cu_hover(surface, text, font, culoare_text, centru, mouse_pos, culoare_chenar=(120, 120, 120)):
+    # Cream textul normal si pozitia lui
+    txt_surf = font.render(text, True, culoare_text)
+    rect_normal = txt_surf.get_rect(center=centru)
+    # Chenarul e putin mai mare decat textul
+    chenar_rect = rect_normal.inflate(36, 16)
+
+    # Verificam daca cursorul este peste buton
+    este_hover = chenar_rect.collidepoint(mouse_pos)
+
+    if este_hover:
+        # Marim usor chenarul si textul 
+        chenar_rect = chenar_rect.inflate(10, 6)
+        latime_noua = int(txt_surf.get_width() * 1.1)
+        inaltime_noua = int(txt_surf.get_height() * 1.1)
+        txt_surf = pygame.transform.smoothscale(txt_surf, (latime_noua, inaltime_noua))
+        
+        culoare_chenar = tuple(min(255, c + 40) for c in culoare_chenar)
+
+    # Desenam chenarul subtire rotunjit si apoi textul centrat
+    pygame.draw.rect(surface, culoare_chenar, chenar_rect, width=2, border_radius=14)
+    txt_rect = txt_surf.get_rect(center=chenar_rect.center)
+    surface.blit(txt_surf, txt_rect)
+
+    return chenar_rect
+
+
 def afiseaza_meniu(display_window):
     latime, inaltime = display_window.get_size()
     clock = pygame.time.Clock()
 
-    # Fonturi pentru meniu si panouri
-    font_play = pygame.font.SysFont("Verdana", 46, bold=True)
-    font_buton = pygame.font.SysFont("Verdana", 26, bold=True)
-    font_mic = pygame.font.SysFont("Verdana", 15)
-    font_titlu_panou = pygame.font.SysFont("Verdana", 30, bold=True)
-    font_text_panou = pygame.font.SysFont("Verdana", 18)
+    # Font 1
+    font_titlu_mare = pygame.font.Font("BubbleBoomRegular-e96nn.ttf", 48)
+    font_titlu_buton = pygame.font.Font("BubbleBoomRegular-e96nn.ttf", 28)
+    font_titlu_panou = pygame.font.Font("BubbleBoomRegular-e96nn.ttf", 32)
 
-    # Variabila care tine minte daca avem un panou deschis (None, "reguli" sau "skins")
+    # Font 2
+    font_soft = pygame.font.Font("NightBubbleRegular-YqDe4.ttf", 25)
+    font_soft_panou = pygame.font.Font("NightBubbleRegular-YqDe4.ttf", 25)
+    # Variabila care tine minte daca avem un panou deschis 
     panou_deschis = None
-    skin_curent = "verde"
+    skin_curent = "green"
 
-    # --- PREGATIREA TEXTELOR SI A ZONELOR DE CLICK (RECT) ---
-    # 1. Butonul PLAY mare si verde
-    text_play = font_play.render("PLAY", True, (0, 255, 0))
-    rect_play = text_play.get_rect(center=(latime // 2, inaltime // 2 - 120))
+    # Initializam dreptunghiurile butoanelor ca sa existe si inainte de primul cadru desenat
+    rect_play = pygame.Rect(0, 0, 0, 0)
+    rect_skins = pygame.Rect(0, 0, 0, 0)
+    rect_reguli = pygame.Rect(0, 0, 0, 0)
+    rect_inapoi = pygame.Rect(0, 0, 0, 0)
 
-    # 2. Butonul Skins
-    text_skins = font_buton.render("Skins", True, (255, 255, 255))
-    rect_skins = text_skins.get_rect(center=(latime // 2, inaltime // 2 - 15))
 
-    # 3. Textul mic imediat sub Skins
-    text_skin_info = font_mic.render(f"Skin color: {skin_curent}", True, (180, 180, 180))
-    rect_skin_info = text_skin_info.get_rect(center=(latime // 2, inaltime // 2 + 20))
-
-    # 4. Butonul Reguli, mai jos
-    text_reguli = font_buton.render("Reguli", True, (255, 255, 255))
-    rect_reguli = text_reguli.get_rect(center=(latime // 2, inaltime // 2 + 100))
-
-    # 5. Zona butonului Inapoi din interiorul panourilor
-    text_inapoi = font_buton.render("Inapoi", True, (0, 255, 0))
-    rect_inapoi = text_inapoi.get_rect(center=(latime // 2, inaltime // 2 + 115))
-
-    # --- BUCLA MENIULUI ---
     while True:
+        mouse_pos = pygame.mouse.get_pos()
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
@@ -51,68 +66,82 @@ def afiseaza_meniu(display_window):
                 # Daca NU este niciun panou deschis, verificam butoanele din meniul principal
                 if panou_deschis is None:
                     if rect_play.collidepoint(pozitie_mouse):
-                        return skin_curent  # Iese din meniu si porneste jocul!
+                        return skin_curent  # Iese din meniu si porneste jocul
                     elif rect_skins.collidepoint(pozitie_mouse):
-                        panou_deschis = "skins"
+                        panou_deschis = "Colors"
                     elif rect_reguli.collidepoint(pozitie_mouse):
-                        panou_deschis = "reguli"
+                        panou_deschis = "How to play"
 
-                # Daca UN panou este deschis, verificam DOAR butonul Inapoi (ca sa nu apesi PLAY prin el)
+                # Daca UN panou este deschis, verificam DOAR butonul Inapoi
                 else:
                     if rect_inapoi.collidepoint(pozitie_mouse):
                         panou_deschis = None
 
-        # --- DESENARE MENIU PRINCIPAL ---
-        display_window.fill((0, 0, 0))
+        # desenare fundal si meniul principal
+        display_window.fill((0, 0, 0))  # sterge cadrul vechi ca sa nu ramana urme la hover
 
-        # Desenam butoanele principale (centrate pe orizontala la latime // 2)
-        display_window.blit(text_play, rect_play)
-        display_window.blit(text_skins, rect_skins)
-        display_window.blit(text_skin_info, rect_skin_info)
-        display_window.blit(text_reguli, rect_reguli)
+        rect_play = deseneaza_buton_cu_hover(
+            display_window, "PLAY", font_titlu_mare, (0, 255, 0),
+            (latime // 2, inaltime // 2 - 120), mouse_pos, culoare_chenar=(160, 160, 160)
+        )
+        rect_skins = deseneaza_buton_cu_hover(
+            display_window, "Colors", font_titlu_buton, (255, 255, 255),
+            (latime // 2, inaltime // 2 - 10), mouse_pos, culoare_chenar=(120, 120, 120)
+        )
 
-        # --- DESENARE PANOU (DACA ESTE DESCHIS) ---
+        # textul mic de sub "colors"
+        text_skin_info = font_soft.render(f"Selected color: {skin_curent}", True, (180, 180, 180))
+        display_window.blit(text_skin_info, text_skin_info.get_rect(center=(latime // 2, inaltime // 2 + 40)))
+
+        rect_reguli = deseneaza_buton_cu_hover(
+            display_window, "How to play", font_titlu_buton, (255, 255, 255),
+            (latime // 2, inaltime // 2 + 110), mouse_pos, culoare_chenar=(90, 90, 90)
+        )
+
+        # desenare panou
         if panou_deschis is not None:
-            # Fundal semi-transparent peste meniu (ca la scor.py)
             overlay = pygame.Surface((latime, inaltime), pygame.SRCALPHA)
             overlay.fill((0, 0, 0, 200))
             display_window.blit(overlay, (0, 0))
 
-            # Cutia (dreptunghiul) panoului din mijloc
-            panou_latime = 560
-            panou_inaltime = 320
+            panou_latime = 580
+            panou_inaltime = 420
             panou_rect = pygame.Rect(0, 0, panou_latime, panou_inaltime)
             panou_rect.center = (latime // 2, inaltime // 2)
 
             pygame.draw.rect(display_window, (25, 25, 25), panou_rect, border_radius=12)
             pygame.draw.rect(display_window, (0, 255, 0), panou_rect, width=2, border_radius=12)
 
-            if panou_deschis == "reguli":
-                titlu = font_titlu_panou.render("Reguli", True, (255, 255, 255))
-                display_window.blit(titlu, titlu.get_rect(center=(latime // 2, inaltime // 2 - 110)))
+            if panou_deschis == "How to play":
+                titlu = font_titlu_panou.render("How to play", True, (255, 255, 255))
+                display_window.blit(titlu, titlu.get_rect(center=(latime // 2, inaltime // 2 - 115)))
 
                 linii_reguli = [
-                    "Ajuta sarpele sa manance cat mai multe mere.",
-                    "Cu fiecare mar, sarpele creste. Scopul este sa umpli tabla.",
-                    "Marul rosu valoreaza 1 punct.",
-                    "Marul albastru valoreaza 2 puncte."
+                    "Help the snake eat as many apples as possible.",
+                    "The snake grows with every apple it eats.",
+                    "Your goal is to fill the board.",
+                    "A red apple is worth 1 point.",
+                    "A blue apple is worth 2 points."
                 ]
 
                 y_curent = inaltime // 2 - 45
                 for linie in linii_reguli:
-                    txt = font_text_panou.render(linie, True, (220, 220, 220))
+                    txt = font_soft_panou.render(linie, True, (220, 220, 220))
                     display_window.blit(txt, txt.get_rect(center=(latime // 2, y_curent)))
-                    y_curent += 35
+                    y_curent += 36
 
-            elif panou_deschis == "skins":
-                titlu = font_titlu_panou.render("Skins", True, (255, 255, 255))
+            elif panou_deschis == "Colors":
+                titlu = font_titlu_panou.render("Colors", True, (255, 255, 255))
                 display_window.blit(titlu, titlu.get_rect(center=(latime // 2, inaltime // 2 - 90)))
 
-                mesaj = font_text_panou.render(f"Culoarea curenta: {skin_curent}", True, (200, 200, 200))
+                mesaj = font_soft_panou.render(f"Current color: {skin_curent}", True, (200, 200, 200))
                 display_window.blit(mesaj, mesaj.get_rect(center=(latime // 2, inaltime // 2 - 10)))
 
-            # Butonul Inapoi comun pentru ambele panouri
-            display_window.blit(text_inapoi, rect_inapoi)
+            # Butonul Inapoi desenat PESTE panou, ca sa fie vizibil si sa aiba hover
+            rect_inapoi = deseneaza_buton_cu_hover(
+                display_window, "Back", font_titlu_buton, (0, 255, 0),
+                (latime // 2, inaltime // 2 + 160), mouse_pos, culoare_chenar=(140, 140, 140)
+            )
 
         pygame.display.update()
         clock.tick(30)
