@@ -1,14 +1,16 @@
 import pygame, sys, random
 from pygame.locals import *
-import scor  # <--- Modulul tau de scor
+import scor  
+import meniu
 
 ROWS = 25
-COLLUMS = 50
-TILE_SIZE = 10                  # Dimensiunea patratului
-GAME_WNDOW_WIDTH = COLLUMS * 25 # Latime display_window (1250)
-GAME_WINDOW_HEIGHT = ROWS * 25  # Inaltime display_window (625)
+COLLUMS = 25
+TILE_SIZE = 20                  # Dimensiunea patratului
+GAME_WNDOW_WIDTH = COLLUMS * TILE_SIZE # Latime display_window (1250)
+GAME_WINDOW_HEIGHT = ROWS * TILE_SIZE  # Inaltime display_window (625)
 
-pygame.init()                                                                    # initializam jocul
+pygame.init()  
+game_font = pygame.font.SysFont("Verdana", 22)                                                                  # initializam jocul
 Green = (0, 255, 0)
 display_window = pygame.display.set_mode((GAME_WNDOW_WIDTH, GAME_WINDOW_HEIGHT)) # stabilirea dimensiunilor ferestrei
 pygame.display.set_caption('SNAKE_PyGAME')                                       # numele game_window
@@ -45,7 +47,7 @@ def reseteaza_jocul():
     pygame.event.clear()
 
 clock_fps = FPS_Counter()
-
+meniu.afiseaza_meniu(display_window)
 while True:
     for event in pygame.event.get():
         if event.type == QUIT:
@@ -77,7 +79,7 @@ while True:
         food = pygame.Rect(get_random(MAX_COLS), get_random(MAX_ROWS), TILE_SIZE, TILE_SIZE)
 
     if snake[0].center == food2.center:
-        scor.mar_mancat() 
+        scor.mar_mancat2() 
         snake.append(pygame.Rect(-100, -100, TILE_SIZE, TILE_SIZE))
         food2 = pygame.Rect(get_random(MAX_COLS), get_random(MAX_ROWS), TILE_SIZE, TILE_SIZE)
 
@@ -99,5 +101,6 @@ while True:
     for snake_part in snake:
         pygame.draw.rect(display_window, "green", snake_part)
 
+    scor.deseneaza_scor(display_window, game_font)
     pygame.display.update()
-    clock_fps.clock.tick(15)
+    clock_fps.clock.tick(10)

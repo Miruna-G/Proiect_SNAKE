@@ -9,6 +9,18 @@ def mar_mancat():
     global scor
     scor += 1
 
+def mar_mancat2():
+    global scor
+    scor += 2
+
+def deseneaza_scor(display_window, font):
+    text_scor = f"Scorul tău: {scor}"
+    imagine_scor = font.render(text_scor, True, (255, 255, 255))
+
+    latime = display_window.get_width()
+    pozitie = imagine_scor.get_rect(midtop=(latime // 2, 10))
+    display_window.blit(imagine_scor, pozitie)
+
 def obtine_mesaj_final():
     return f"Joc terminat! Scor final: {scor} puncte."
 
@@ -28,6 +40,7 @@ def afiseaza_pe_ecran(display_window):
     display_window.blit(text_principal, text_principal.get_rect(center=(latime // 2, inaltime // 2 - 20)))
     display_window.blit(text_secundar, text_secundar.get_rect(center=(latime // 2, inaltime // 2 + 25)))
 
+    
     pygame.display.update()
 
     while True:
