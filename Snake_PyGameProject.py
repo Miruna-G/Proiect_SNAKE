@@ -51,7 +51,8 @@ def reseteaza_jocul():
     pygame.event.clear()
 
 clock_fps = FPS_Counter()
-meniu.afiseaza_meniu(display_window)
+culoare_aleasa = meniu.afiseaza_meniu(display_window)
+culoare_sarpe_rgb = meniu.obtine_rgb_culoare(culoare_aleasa)
 while True:
     for event in pygame.event.get():
         if event.type == QUIT:
@@ -105,7 +106,7 @@ while True:
     pygame.draw.rect(tabla, "blue", food2, border_radius=8)
     pygame.draw.rect(tabla, "red", food, border_radius=8)
     for snake_part in snake:
-        pygame.draw.rect(tabla, "green", snake_part, border_radius=5)
+        pygame.draw.rect(tabla, culoare_sarpe_rgb, snake_part, border_radius=5)
     display_window.blit(tabla, (0, INALTIME_SCOR))
     scor.deseneaza_scor(display_window, game_font)
     pygame.display.update()

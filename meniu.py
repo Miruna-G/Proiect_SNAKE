@@ -1,6 +1,22 @@
 import pygame
 import sys
 
+culori_disponibile = [
+    ("Green", (0, 255, 0)),
+    ("Purple", (155, 89, 182)),
+    ("Orange", (255, 165, 0)),
+    ("Cyan", (0, 255, 255)),
+    ("Pink", (255, 105, 180)),
+    ("Yellow", (255, 255, 0)),
+]
+
+def obtine_rgb_culoare(nume_culoare):
+    # Caută în listă și returnează RGB-ul pentru numele dat (implicit verde)
+    for nume, rgb in culori_disponibile:
+        if nume == nume_culoare:
+            return rgb
+    return (0, 255, 0)
+
 def deseneaza_buton_cu_hover(surface, text, font, culoare_text, centru, mouse_pos, culoare_chenar=(120, 120, 120)):
     # Cream textul normal si pozitia lui
     txt_surf = font.render(text, True, culoare_text)
@@ -33,23 +49,24 @@ def afiseaza_meniu(display_window):
     clock = pygame.time.Clock()
 
     # Font 1
-    font_titlu_mare = pygame.font.Font("BubbleBoomRegular-e96nn.ttf", 48)
+    font_titlu_mare = pygame.font.Font("BubbleBoomRegular-e96nn.ttf", 55)
     font_titlu_buton = pygame.font.Font("BubbleBoomRegular-e96nn.ttf", 28)
     font_titlu_panou = pygame.font.Font("BubbleBoomRegular-e96nn.ttf", 32)
+    font_snake = pygame.font.Font("FloofyBubble-lxJ05.ttf", 80)
 
     # Font 2
     font_soft = pygame.font.Font("NightBubbleRegular-YqDe4.ttf", 25)
     font_soft_panou = pygame.font.Font("NightBubbleRegular-YqDe4.ttf", 25)
     # Variabila care tine minte daca avem un panou deschis 
     panou_deschis = None
-    skin_curent = "green"
+    skin_curent = "Green"
 
     # Initializam dreptunghiurile butoanelor ca sa existe si inainte de primul cadru desenat
     rect_play = pygame.Rect(0, 0, 0, 0)
     rect_skins = pygame.Rect(0, 0, 0, 0)
     rect_reguli = pygame.Rect(0, 0, 0, 0)
     rect_inapoi = pygame.Rect(0, 0, 0, 0)
-
+    randuri_culori = []
 
     while True:
         mouse_pos = pygame.mouse.get_pos()
@@ -72,30 +89,37 @@ def afiseaza_meniu(display_window):
                     elif rect_reguli.collidepoint(pozitie_mouse):
                         panou_deschis = "How to play"
 
-                # Daca UN panou este deschis, verificam DOAR butonul Inapoi
+                # Daca UN panou este deschis, verificam DOAR butonul back
                 else:
                     if rect_inapoi.collidepoint(pozitie_mouse):
                         panou_deschis = None
+                    elif panou_deschis == "Colors":
+                        for nume, rand_rect in randuri_culori:
+                            if rand_rect.collidepoint(pozitie_mouse):
+                                skin_curent = nume
 
         # desenare fundal si meniul principal
-        display_window.fill((0, 0, 0))  # sterge cadrul vechi ca sa nu ramana urme la hover
+        display_window.fill((0, 0, 0))
+
+        titlu_snake = font_snake.render("SNAKE", True, (0, 255, 0))
+        display_window.blit(titlu_snake, titlu_snake.get_rect(center=(latime // 2, 80)))
 
         rect_play = deseneaza_buton_cu_hover(
             display_window, "PLAY", font_titlu_mare, (0, 255, 0),
-            (latime // 2, inaltime // 2 - 120), mouse_pos, culoare_chenar=(160, 160, 160)
+            (latime // 2, inaltime // 2 - 80), mouse_pos, culoare_chenar=(160, 160, 160)
         )
         rect_skins = deseneaza_buton_cu_hover(
             display_window, "Colors", font_titlu_buton, (255, 255, 255),
-            (latime // 2, inaltime // 2 - 10), mouse_pos, culoare_chenar=(120, 120, 120)
+            (latime // 2, inaltime // 2 + 45), mouse_pos, culoare_chenar=(120, 120, 120)
         )
 
         # textul mic de sub "colors"
         text_skin_info = font_soft.render(f"Selected color: {skin_curent}", True, (180, 180, 180))
-        display_window.blit(text_skin_info, text_skin_info.get_rect(center=(latime // 2, inaltime // 2 + 40)))
+        display_window.blit(text_skin_info, text_skin_info.get_rect(center=(latime // 2, inaltime // 2 + 90)))
 
         rect_reguli = deseneaza_buton_cu_hover(
             display_window, "How to play", font_titlu_buton, (255, 255, 255),
-            (latime // 2, inaltime // 2 + 110), mouse_pos, culoare_chenar=(90, 90, 90)
+            (latime // 2, inaltime // 2 - 10), mouse_pos, culoare_chenar=(90, 90, 90)
         )
 
         # desenare panou
@@ -132,11 +156,34 @@ def afiseaza_meniu(display_window):
 
             elif panou_deschis == "Colors":
                 titlu = font_titlu_panou.render("Colors", True, (255, 255, 255))
-                display_window.blit(titlu, titlu.get_rect(center=(latime // 2, inaltime // 2 - 90)))
+                display_window.blit(titlu, titlu.get_rect(center=(latime // 2, panou_rect.top + 40)))
 
-                mesaj = font_soft_panou.render(f"Current color: {skin_curent}", True, (200, 200, 200))
-                display_window.blit(mesaj, mesaj.get_rect(center=(latime // 2, inaltime // 2 - 10)))
+                mesaj = font_soft_panou.render(f"Selected: {skin_curent}", True, obtine_rgb_culoare(skin_curent))
+                display_window.blit(mesaj, mesaj.get_rect(center=(panou_rect.left + 165, panou_rect.centery - 15)))
 
+                randuri_culori = []
+                bloc_latime = 170
+                x_start = panou_rect.right - 30 - bloc_latime
+                y_start = panou_rect.top + 78
+
+                for nume, rgb in culori_disponibile:
+                    rand_rect = pygame.Rect(x_start, y_start, bloc_latime, 32)
+                    randuri_culori.append((nume, rand_rect))
+
+                    if nume == skin_curent:
+                        pygame.draw.rect(display_window, (55, 55, 55), rand_rect, border_radius=8)
+                        pygame.draw.rect(display_window, rgb, rand_rect, width=1, border_radius=8)
+                    elif rand_rect.collidepoint(mouse_pos):
+                        pygame.draw.rect(display_window, (40, 40, 40), rand_rect, border_radius=8)
+
+                    patrat_rect = pygame.Rect(rand_rect.left + 5, rand_rect.centery - 11, 22, 22)
+                    pygame.draw.rect(display_window, rgb, patrat_rect, border_radius=4)
+
+                    txt_culoare = font_soft_panou.render(nume, True, (240, 240, 240))
+                    txt_rect = txt_culoare.get_rect(midleft=(patrat_rect.right + 12, rand_rect.centery))
+                    display_window.blit(txt_culoare, txt_rect)
+
+                    y_start += 40
             # Butonul Inapoi desenat PESTE panou, ca sa fie vizibil si sa aiba hover
             rect_inapoi = deseneaza_buton_cu_hover(
                 display_window, "Back", font_titlu_buton, (0, 255, 0),
